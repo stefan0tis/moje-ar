@@ -39,7 +39,7 @@
                 id="obiekt"
                 src="#model-3d"
                 position="0 0 0"
-                scale="0.005 0.005 0.005">
+                scale="1 1 1">
             </a-gltf-model>
         </a-marker>
 
@@ -64,7 +64,7 @@
         const markerEl = document.querySelector("#marker");
         const statusEl = document.querySelector("#status");
 
-        const bazowaSkala = 0.005;
+        const bazowaSkala = 1;
         const rodzaj = String(ANIMACJA.rodzaj || "obrot").toLowerCase().trim();
         const czas = Math.max(300, Number(ANIMACJA.czasMs) || 4000);
         const sila = Math.max(0.05, Math.min(2, Number(ANIMACJA.sila) || 0.4));
