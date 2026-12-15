@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Projekt AR - GitHub</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+        .komunikat {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="komunikat" id="status">Skieruj kamerę na marker...</div>
+
+    <a-scene
+        embedded
+        vr-mode-ui="enabled: false"
+        arjs="sourceType: webcam; debugUIEnabled: false;"
+        renderer="colorManagement: true;">
+
+        <a-assets timeout="15000">
+            <a-asset-item id="model-3d" src="model.glb"></a-asset-item>
+        </a-assets>
+
+        <a-marker id="marker" type="pattern" url="marker.patt">
+            <a-gltf-model
+                id="obiekt"
+                src="#model-3d"
+                position="0 0 0"
+                scale="5 5 5">
+            </a-gltf-model>
+        </a-marker>
+
+        <a-light type="ambient" color="#ffffff" intensity="0.75"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="0.6" position="-1 2 1"></a-light>
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // ============================================================
+        // TU MOŻESZ ZMIENIĆ ANIMACJĘ (opcjonalnie):
+        // "obrot" | "unoszenie" | "pulsowanie" | "skakanie" | "brak"
+        // ============================================================
+        const ANIMACJA = {
+            rodzaj: "obrot",
+            czasMs: 4000,   // czas pełnego cyklu w ms (np. 2000 = 2 sekundy)
+            sila: 0.4       // wysokość unoszenia/skakania lub zakres pulsowania
+        };
+        // ============================================================
+
+        const obiektEl = document.querySelector("#obiekt");
+        const markerEl = document.querySelector("#marker");
+        const statusEl = document.querySelector("#status");
+
+        const rodzaj = String(ANIMACJA.rodzaj || "obrot").toLowerCase().trim();
+        const czas = Math.max(300, Number(ANIMACJA.czasMs) || 4000);
+        const sila = Math.max(0.05, Math.min(2, Number(ANIMACJA.sila) || 0.4));
+
+        let animString = "";
+        if (rodzaj === "unoszenie") {
+            animString = `property: position; from: 0 0 0; to: 0 ${sila} 0; dir: alternate; loop: true; dur: ${czas}; easing: easeInOutSine`;
+        } else if (rodzaj === "pulsowanie") {
+            const minS = Math.max(0.1, 1 - sila).toFixed(2);
+            const maxS = (1 + sila).toFixed(2);
+            animString = `property: scale; from: ${minS} ${minS} ${minS}; to: ${maxS} ${maxS} ${maxS}; dir: alternate; loop: true; dur: ${czas}; easing: easeInOutQuad`;
+        } else if (rodzaj === "skakanie") {
+            animString = `property: position; from: 0 0 0; to: 0 ${sila} 0; dir: alternate; loop: true; dur: ${Math.round(czas / 2)}; easing: easeOutQuad`;
+        } else if (rodzaj === "brak") {
+            animString = "";
+        } else {
+            animString = `property: rotation; from: 0 360 0; to: 0 0 0; loop: true; dur: ${czas}; easing: linear`;
+        }
+
+        if (animString) {
+            obiektEl.setAttribute("animation", animString);
+        }
+
+        markerEl.addEventListener("markerFound", () => {
+            statusEl.textContent = "Marker wykryty";
+        });
+
+        markerEl.addEventListener("markerLost", () => {
+            statusEl.textContent = "Szukam markera...";
+        });
+
+        obiektEl.addEventListener("model-error", () => {
+            statusEl.textContent = "Brak lub błąd pliku model.glb w repozytorium";
+        });
+    </script>
+</body>
+</html>
